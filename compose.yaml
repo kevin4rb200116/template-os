@@ -1,0 +1,38 @@
+version: '3.8'
+
+x-common: &common
+  build: .
+  image: kernel-builder
+  volumes:
+    - .:/builder:Z
+  security_opt:
+    - apparmor=unconfined
+    - label=disable
+  devices:
+    - /dev/fuse:/dev/fuse
+  cap_add:
+    - SYS_ADMIN
+
+services:
+  debug-build:
+    <<: *common
+    command: >
+      bash -c "
+      test -d debug || meson setup --buildtype debug ./debug &&
+      ninja -C debug system.img &&
+      echo '==> ✓ Build debug: debug/system.img'
+      "
+
+  release-build:
+    <<: *common
+    command: >
+      bash -c "
+      test -d release || meson setup --buildtype release ./release &&
+      ninja -C release system.img &&
+      echo '==> ✓ Build release: release/system.img'
+      "
+
+  clean:
+    <<: *common
+    command: bash -c "rm -rf debug release && echo '==> Limpieza completa'"
+

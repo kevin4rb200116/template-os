@@ -1,0 +1,15 @@
+option(
+  'ARCH',
+  type : 'string',
+  value : 'x86')
+
+option(
+  'BITS',
+  type : 'combo',
+  choices: ['x32','x64'])
+
+option(
+  'CCFLAGS',
+  type : 'array',
+  value : ['-pipe','-O2','-g'])
+
